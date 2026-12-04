@@ -3,10 +3,9 @@ import importlib
 import pkgutil
 from pathlib import Path
 
+TOOLS_DIR = Path(__file__).resolve().parent / "tools"
 
 def discover_tools():
-    TOOLS_DIR = Path(__file__).resolve().parent / "tools"
-
     return {
         module.name: f"tools.{module.name}"
         for module in pkgutil.iter_modules([str(TOOLS_DIR)])
@@ -14,8 +13,15 @@ def discover_tools():
     }
 
 
-def run_tui(tools):
-    import curses
+def run_tui(screen, tools):
+    from curses import wrapper
+
+    screen.clear()
+
+    for i, (name, path) in enumerate(sorted((tools.items()))):
+        module = importlib.import_module(path)
+        description = getattr(module, "DESCRIPTION", "")
+        screen.addstr(0, i, f"{name} - {description}" if description else name)
 
 
 
